@@ -10,6 +10,7 @@ import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 import { configureApp } from './configure-app.js';
 import { AppInsightsLogger } from './logger.js';
+import Configuration from './services/Configuration.js';
 import DataAccess from './services/DataAccess.js';
 
 async function bootstrap() {
@@ -23,7 +24,7 @@ async function bootstrap() {
     logger,
     rawBody: true,
   });
-  configureSecurityHeaders(app);
+  configureSecurityHeaders(app, app.get(Configuration));
   configureApp(app);
   const log = new Logger('bootstrap');
 
@@ -45,8 +46,8 @@ async function configureAzureStorage(log: Logger) {
   ]);
 }
 
-function configureSecurityHeaders(app: INestApplication) {
-  app.enableCors({ origin: true, credentials: true });
+function configureSecurityHeaders(app: INestApplication, config: Pick<Configuration, 'cors'>): void {
+  app.enableCors({ origin: [new URL(config.cors).origin], credentials: true });
   app.use(
     helmet({
       strictTransportSecurity: {
@@ -56,9 +57,11 @@ function configureSecurityHeaders(app: INestApplication) {
       contentSecurityPolicy: {
         directives: {
           imgSrc: [`'self'`, 'data:', 'https://avatars.githubusercontent.com', 'https://img.shields.io'],
-          scriptSrcAttr: [`'unsafe-inline'`],
+          baseUri: [`'none'`],
+          frameAncestors: [`'none'`],
         },
       },
+      xFrameOptions: { action: 'deny' },
     }),
   );
 }
