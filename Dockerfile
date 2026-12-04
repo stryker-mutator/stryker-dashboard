@@ -6,11 +6,11 @@ RUN npm install -g corepack && corepack enable
 
 WORKDIR /usr/src/app
 
-COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch
 
 COPY . .
-RUN pnpm install --offline --frozen-lockfile
+RUN pnpm install --offline --frozen-lockfile --trust-lockfile
 RUN pnpm run build
 RUN pnpm backend --node-linker=hoisted --config.inject-workspace-packages=true deploy --prod /app
 
