@@ -129,7 +129,7 @@ export default class RealTimeReportsController {
 
     const errors = await this.#reportValidator.findErrors(result);
     if (errors) {
-      throw new BadRequestException('Invalid report. ${errors}');
+      throw new BadRequestException(`Invalid report. ${errors}`);
     }
 
     try {
