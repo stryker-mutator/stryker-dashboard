@@ -48,7 +48,7 @@ function validate<T>(data: unknown, validator: ValidateFunction<T>): undefined |
     }
   } catch (err) {
     console.error('AJV validation error', err);
-    return;
+    return `Schema validation failed: ${err instanceof Error ? err.message : String(err)}`;
   }
 }
 

@@ -33,7 +33,7 @@ export class OldReportsController {
         projectName: report.repositorySlug,
         version: report.branch,
       },
-      report,
+      { mutationScore: report.mutationScore },
       log,
     );
     return '';

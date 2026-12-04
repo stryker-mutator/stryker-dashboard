@@ -13,6 +13,7 @@ import Configuration from '../../../services/Configuration.js';
 import DataAccess from '../../../services/DataAccess.js';
 import { MutationEventResponseHandler } from '../../../services/real-time/MutationEventResponseHandler.js';
 import MutationEventResponseOrchestrator from '../../../services/real-time/MutationEventResponseOrchestrator.js';
+import { ReportValidator } from '../../../services/ReportValidator.js';
 import utils from '../../../utils/utils.js';
 import { createMutationTestResult } from '../../helpers/mutants.js';
 import { config, DataAccessMock, MutationEventResponseOrchestratorMock } from '../../helpers/TestServer.js';
@@ -255,6 +256,26 @@ describe(RealTimeReportsController.name, () => {
 
       // Assert
       expect(response.status).to.eq(400);
+      expect((response.body as { message: string }).message).to.match(
+        /^Invalid report\. data must have required property '\w+'$/,
+      );
+    });
+
+    it('should return a 400 and not save the report when schema validation fails', async () => {
+      // Arrange
+      sinon.stub(app.get(ReportValidator), 'findErrors').resolves('Schema validation failed: boom');
+
+      // Act
+      const response = await request(app.getHttpServer())
+        .put('/api/real-time/github.com/testOrg/testName/main?module=logging')
+        .set('X-Api-Key', apiKey)
+        .send(createMutationTestResult(['Pending']));
+
+      // Assert
+      expect(response.status).to.eq(400);
+      expect((response.body as { message: string }).message).to.eq('Invalid report. Schema validation failed: boom');
+      sinon.assert.notCalled(dataAccess.mutationTestingReportService.saveReport);
+      sinon.assert.notCalled(dataAccess.blobService.createReport);
     });
 
     it('should return the correct href with a module', async () => {

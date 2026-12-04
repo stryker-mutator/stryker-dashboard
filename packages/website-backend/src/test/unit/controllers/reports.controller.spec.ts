@@ -13,6 +13,7 @@ import { AppModule } from '../../../app.module.js';
 import ReportsController from '../../../controllers/reports.controller.js';
 import Configuration from '../../../services/Configuration.js';
 import DataAccess from '../../../services/DataAccess.js';
+import { ReportValidator } from '../../../services/ReportValidator.js';
 import utils from '../../../utils/utils.js';
 import { createMutationTestingResult, createMutationTestResult } from '../../helpers/mutants.js';
 import { config, DataAccessMock } from '../../helpers/TestServer.js';
@@ -200,6 +201,71 @@ describe(ReportsController.name, () => {
       expect(response.body).deep.eq({
         href: 'https://baseUrl/reports/github.com/testOrg/testName/myWebsite?module=logging',
       });
+    });
+
+    it('should save a mutation score only report', async () => {
+      // Act
+      await request(app.getHttpServer())
+        .put('/api/reports/github.com/testOrg/testName/feat/dashboard')
+        .set('X-Api-Key', apiKey)
+        .send({ mutationScore: 80 })
+        .expect(200);
+
+      // Assert
+      sinon.assert.calledWith(
+        saveReportStub,
+        { projectName: 'github.com/testOrg/testName', version: 'feat/dashboard', moduleName: undefined },
+        { mutationScore: 80 },
+      );
+    });
+
+    it('should respond with 400 when a full report is invalid, even if it has a valid mutation score', async () => {
+      // Arrange
+      const body = { ...createMutationTestResult(), schemaVersion: undefined, mutationScore: 50 };
+
+      // Act
+      const response = await request(app.getHttpServer())
+        .put('/api/reports/github.com/testOrg/testName/feat/dashboard')
+        .set('X-Api-Key', apiKey)
+        .send(body);
+
+      // Assert
+      expect(response.status).eq(400);
+      expect(JSON.parse((response.error as HTTPError).text).message).eq(
+        "Invalid report. data must have required property 'schemaVersion'",
+      );
+      sinon.assert.notCalled(saveReportStub);
+    });
+
+    it('should respond with 400 when a mutation score only report has a "files" property', async () => {
+      // Act
+      const response = await request(app.getHttpServer())
+        .put('/api/reports/github.com/testOrg/testName/feat/dashboard')
+        .set('X-Api-Key', apiKey)
+        .send({ mutationScore: 50, files: null });
+
+      // Assert
+      expect(response.status).eq(400);
+      expect(JSON.parse((response.error as HTTPError).text).message).includes('Invalid report.');
+      sinon.assert.notCalled(saveReportStub);
+    });
+
+    it('should respond with 400 and not save the report when schema validation fails', async () => {
+      // Arrange
+      sinon.stub(app.get(ReportValidator), 'findErrors').resolves('Schema validation failed: boom');
+
+      // Act
+      const response = await request(app.getHttpServer())
+        .put('/api/reports/github.com/testOrg/testName/feat/dashboard')
+        .set('X-Api-Key', apiKey)
+        .send(createMutationTestResult());
+
+      // Assert
+      expect(response.status).eq(400);
+      expect(JSON.parse((response.error as HTTPError).text).message).eq(
+        'Invalid report. Schema validation failed: boom',
+      );
+      sinon.assert.notCalled(saveReportStub);
     });
 
     it('should respond with 500 internal server error when update rejects', async () => {

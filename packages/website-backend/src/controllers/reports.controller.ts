@@ -144,6 +144,7 @@ export default class ReportsController {
     if (errors) {
       const mutationScoreOnlyResult = body as MutationScoreOnlyResult;
       if (
+        'files' in mutationScoreOnlyResult ||
         typeof mutationScoreOnlyResult.mutationScore !== 'number' ||
         mutationScoreOnlyResult.mutationScore < 0 ||
         mutationScoreOnlyResult.mutationScore > 100
