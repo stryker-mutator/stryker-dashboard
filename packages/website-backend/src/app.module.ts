@@ -4,6 +4,7 @@ import { PassportModule } from '@nestjs/passport';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { deriveKey } from '@stryker-mutator/dashboard-common/crypto';
 import cookieSession from 'cookie-session';
+import Keygrip from 'keygrip';
 import { fileURLToPath } from 'url';
 
 import { ApiKeyGuard, JwtAuthGuard } from './auth/guard.js';
@@ -85,7 +86,8 @@ export class AppModule implements NestModule {
       .apply(
         cookieSession({
           name: 'stryker-dashboard-oauth',
-          keys: [Buffer.from(key).toString('base64url')],
+          // Keygrip defaults to HMAC-SHA1
+          keys: new Keygrip([Buffer.from(key).toString('base64url')], 'sha256'),
           httpOnly: true,
           sameSite: 'strict',
           secure: new URL(this.#config.baseUrl).protocol === 'https:',

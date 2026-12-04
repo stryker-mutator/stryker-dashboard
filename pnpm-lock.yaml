@@ -446,6 +446,9 @@ importers:
       helmet:
         specifier: 8.3.0
         version: 8.3.0
+      keygrip:
+        specifier: 1.1.0
+        version: 1.1.0
       openid-client:
         specifier: 6.9.1
         version: 6.9.1
@@ -468,6 +471,9 @@ importers:
       '@types/express':
         specifier: 5.0.6
         version: 5.0.6
+      '@types/keygrip':
+        specifier: 1.0.6
+        version: 1.0.6
       '@types/passport':
         specifier: 1.0.17
         version: 1.0.17
