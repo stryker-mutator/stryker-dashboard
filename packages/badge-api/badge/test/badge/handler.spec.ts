@@ -12,6 +12,9 @@ import { ShieldMapper } from '../../ShieldMapper.js';
 
 const headers = {
   ['X-Badge-Api-Version']: pkg.version,
+  ['X-Content-Type-Options']: 'nosniff',
+  ['Strict-Transport-Security']: 'max-age=31536000; includeSubDomains',
+  ['Content-Security-Policy']: "default-src 'none'; frame-ancestors 'none'",
 };
 
 describe(handler.name, () => {
