@@ -88,35 +88,3 @@ export class ApiKeyGuard implements CanActivate {
     return request.headers['x-api-key'] as string | undefined;
   }
 }
-
-/**
- * Combines the JwtAuthGuard and the ApiKeyGuard. If the ApiKeyGuard fails, the JwtAuthGuard is tried.
- *
- * @note Do not use this if you need `request.user` as it is not set by the ApiKeyGuard
- */
-@Injectable()
-export class JwtOrApiKeyGuard implements CanActivate {
-  #jwtAuthGuard: JwtAuthGuard;
-  #apiKeyGuard: ApiKeyGuard;
-
-  constructor(jwtAuthGuard: JwtAuthGuard, apiKeyGuard: ApiKeyGuard) {
-    this.#jwtAuthGuard = jwtAuthGuard;
-    this.#apiKeyGuard = apiKeyGuard;
-  }
-  async canActivate(context: ExecutionContext): Promise<boolean> {
-    try {
-      try {
-        return await this.#apiKeyGuard.canActivate(context);
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      } catch (e) {
-        return (await this.#jwtAuthGuard.canActivate(context)) as boolean;
-      }
-    } catch (e) {
-      if (e instanceof UnauthorizedException) {
-        throw new UnauthorizedException(`Provide a valid "${API_KEY_HEADER}" or JWT authorization header`);
-      } else {
-        throw e;
-      }
-    }
-  }
-}

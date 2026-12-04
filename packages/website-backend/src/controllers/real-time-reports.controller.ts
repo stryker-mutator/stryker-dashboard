@@ -20,7 +20,7 @@ import { MutationTestingReportService, RealTimeMutantsBlobService } from '@stryk
 import type { Response } from 'express';
 import type { MutantResult, MutationTestResult } from 'mutation-testing-report-schema';
 
-import { JwtOrApiKeyGuard } from '../auth/guard.js';
+import { ApiKeyGuard } from '../auth/guard.js';
 import Configuration from '../services/Configuration.js';
 import DataAccess from '../services/DataAccess.js';
 import MutationEventResponseOrchestrator from '../services/real-time/MutationEventResponseOrchestrator.js';
@@ -74,7 +74,7 @@ export default class RealTimeReportsController {
   }
 
   @Delete('/*slug')
-  @UseGuards(JwtOrApiKeyGuard)
+  @UseGuards(ApiKeyGuard)
   public async delete(@Param('slug') slug: string[], @Query('module') moduleName: string | undefined) {
     const { project, version } = Slug.parse(slug.join('/'));
 
@@ -92,7 +92,7 @@ export default class RealTimeReportsController {
   }
 
   @Post('/*slug')
-  @UseGuards(JwtOrApiKeyGuard)
+  @UseGuards(ApiKeyGuard)
   public async appendBatch(
     @Param('slug') slug: string[],
     @Body() mutants: Partial<MutantResult>[],
@@ -119,7 +119,7 @@ export default class RealTimeReportsController {
   }
 
   @Put('/*slug')
-  @UseGuards(JwtOrApiKeyGuard)
+  @UseGuards(ApiKeyGuard)
   public async update(
     @Param('slug') slug: string[],
     @Body() result: MutationTestResult,
