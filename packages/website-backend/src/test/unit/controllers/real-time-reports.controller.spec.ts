@@ -15,7 +15,13 @@ import { MutationEventResponseHandler } from '../../../services/real-time/Mutati
 import MutationEventResponseOrchestrator from '../../../services/real-time/MutationEventResponseOrchestrator.js';
 import utils from '../../../utils/utils.js';
 import { createMutationTestResult } from '../../helpers/mutants.js';
-import { config, DataAccessMock, MutationEventResponseOrchestratorMock } from '../../helpers/TestServer.js';
+import { githubFactory } from '../../helpers/producers.js';
+import {
+  config,
+  createAuthorizationHeader,
+  DataAccessMock,
+  MutationEventResponseOrchestratorMock,
+} from '../../helpers/TestServer.js';
 
 describe(RealTimeReportsController.name, () => {
   const apiKey = '1346';
@@ -297,7 +303,7 @@ describe(RealTimeReportsController.name, () => {
       );
 
       expect(response.status).to.eq(401);
-      expect(response.body.message).to.eq('Provide a valid "X-Api-Key" or JWT authorization header');
+      expect(response.body.message).to.eq('Provide an "X-Api-Key" header');
     });
 
     it('should return unauthorized if ApiKey is invalid', async () => {
@@ -344,6 +350,91 @@ describe(RealTimeReportsController.name, () => {
       sinon.assert.calledWith(dataAccess.blobService.delete, expectedId);
       expect(dataAccess.mutationTestingReportService.delete.calledOnce).to.be.true;
       sinon.assert.calledWith(dataAccess.mutationTestingReportService.delete, expectedId);
+    });
+  });
+
+  describe('authorization of write routes', () => {
+    const projectAApiKey = 'project-a-api-key';
+    const projectA = { owner: 'github.com/orgA', name: 'projectA' };
+
+    const writeRoutes = [
+      { method: 'put', send: () => createMutationTestResult(), expectedStatus: 200 },
+      { method: 'post', send: () => [{ id: '1', status: 'Killed' }], expectedStatus: 201 },
+      { method: 'delete', send: () => undefined, expectedStatus: 200 },
+    ] as const;
+
+    beforeEach(() => {
+      responseHandlerForProjectStub.returns(sinon.createStubInstance(MutationEventResponseHandler));
+      const projectAEntity = new Project();
+      projectAEntity.enabled = true;
+      projectAEntity.owner = projectA.owner;
+      projectAEntity.name = projectA.name;
+      projectAEntity.apiKeyHash = utils.generateHashValue(projectAApiKey);
+      dataAccess.repositoryMapper.findOne.resetBehavior();
+      dataAccess.repositoryMapper.findOne.resolves(null);
+      dataAccess.repositoryMapper.findOne.withArgs(projectA).resolves({ model: projectAEntity, etag: 'etag' });
+    });
+
+    function writeRequest(method: (typeof writeRoutes)[number]['method'], slug: string) {
+      const server = request(app.getHttpServer());
+      return server[method](`/api/real-time/${slug}`);
+    }
+
+    function assertNothingWritten() {
+      sinon.assert.notCalled(dataAccess.mutationTestingReportService.saveReport);
+      sinon.assert.notCalled(dataAccess.mutationTestingReportService.delete);
+      sinon.assert.notCalled(dataAccess.blobService.createReport);
+      sinon.assert.notCalled(dataAccess.blobService.appendToReport);
+      sinon.assert.notCalled(dataAccess.blobService.delete);
+    }
+
+    writeRoutes.forEach(({ method, send, expectedStatus }) => {
+      describe(`HTTP ${method.toUpperCase()} /*`, () => {
+        it('should reject a valid JWT of a signed-in user without an api key', async () => {
+          const authorization = await createAuthorizationHeader(
+            githubFactory.authentication({ username: 'attacker', accessToken: 'attacker-token' }),
+          );
+
+          const response = await writeRequest(method, 'github.com/orgA/projectA/main')
+            .set('Authorization', authorization)
+            .send(send());
+
+          expect(response.status).to.eq(401);
+          assertNothingWritten();
+        });
+
+        it('should reject the api key of project A for project B', async () => {
+          const response = await writeRequest(method, 'github.com/orgB/projectB/main')
+            .set('X-Api-Key', projectAApiKey)
+            .send(send());
+
+          expect(response.status).to.eq(401);
+          sinon.assert.calledWith(dataAccess.repositoryMapper.findOne, { owner: 'github.com/orgB', name: 'projectB' });
+          assertNothingWritten();
+        });
+
+        it('should reject the api key of project A for project B even when a valid JWT is present', async () => {
+          const authorization = await createAuthorizationHeader(
+            githubFactory.authentication({ username: 'attacker', accessToken: 'attacker-token' }),
+          );
+
+          const response = await writeRequest(method, 'github.com/orgB/projectB/main')
+            .set('X-Api-Key', projectAApiKey)
+            .set('Authorization', authorization)
+            .send(send());
+
+          expect(response.status).to.eq(401);
+          assertNothingWritten();
+        });
+
+        it('should accept the api key of project A for project A', async () => {
+          const response = await writeRequest(method, 'github.com/orgA/projectA/main')
+            .set('X-Api-Key', projectAApiKey)
+            .send(send());
+
+          expect(response.status).to.eq(expectedStatus);
+        });
+      });
     });
   });
 });

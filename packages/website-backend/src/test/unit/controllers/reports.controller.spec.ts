@@ -15,7 +15,8 @@ import Configuration from '../../../services/Configuration.js';
 import DataAccess from '../../../services/DataAccess.js';
 import utils from '../../../utils/utils.js';
 import { createMutationTestingResult, createMutationTestResult } from '../../helpers/mutants.js';
-import { config, DataAccessMock } from '../../helpers/TestServer.js';
+import { githubFactory } from '../../helpers/producers.js';
+import { config, createAuthorizationHeader, DataAccessMock } from '../../helpers/TestServer.js';
 
 describe(ReportsController.name, () => {
   let app: INestApplication<App>;
@@ -223,9 +224,7 @@ describe(ReportsController.name, () => {
         '/api/reports/github.com/testOrg/testName/feat/dashboard',
       );
       expect(response.status).eq(401);
-      expect(JSON.parse((response.error as HTTPError).text).message).include(
-        'Provide a valid "X-Api-Key" or JWT authorization header',
-      );
+      expect(JSON.parse((response.error as HTTPError).text).message).include('Provide an "X-Api-Key" header');
     });
 
     it("should respond with 401 when the api key doesn't match", async () => {
@@ -233,7 +232,7 @@ describe(ReportsController.name, () => {
         .put('/api/reports/github.com/testOrg/testName/feat/dashboard?module=core')
         .set('X-Api-Key', 'wrong key');
       expect(response.status).eq(401);
-      expect(JSON.parse((response.error as HTTPError).text).message).include('Provide a valid "X-Api-Key"');
+      expect(JSON.parse((response.error as HTTPError).text).message).include('Invalid API key');
     });
 
     it('should respond with 400 when uploading a report that is in-progress', async () => {
@@ -292,9 +291,7 @@ describe(ReportsController.name, () => {
         '/api/reports/github.com/testOrg/testName/feat/dashboard',
       );
       expect(response.status).eq(401);
-      expect(JSON.parse((response.error as HTTPError).text).message).include(
-        'Provide a valid "X-Api-Key" or JWT authorization header',
-      );
+      expect(JSON.parse((response.error as HTTPError).text).message).include('Provide an "X-Api-Key" header');
     });
 
     it('should return 401 when the api key is invalid', async () => {
@@ -302,7 +299,7 @@ describe(ReportsController.name, () => {
         .delete('/api/reports/github.com/testOrg/testName/feat/dashboard')
         .set('X-Api-Key', 'invalid key');
       expect(response.status).eq(401);
-      expect(JSON.parse((response.error as HTTPError).text).message).include('Provide a valid "X-Api-Key"');
+      expect(JSON.parse((response.error as HTTPError).text).message).include('Invalid API key');
     });
 
     it('should return 500 when the delete operation fails', async () => {
@@ -317,6 +314,84 @@ describe(ReportsController.name, () => {
       // Assert
       expect(response.status).eq(500);
       expect(response.text).includes('Internal server error');
+    });
+  });
+
+  describe('authorization of write routes', () => {
+    const apiKey = 'project-a-api-key';
+    const projectA = { owner: 'github.com/orgA', name: 'projectA' };
+
+    const writeRoutes = [
+      { method: 'put', send: () => createMutationTestResult(), expectedStatus: 200 },
+      { method: 'delete', send: () => undefined, expectedStatus: 204 },
+    ] as const;
+
+    beforeEach(() => {
+      const project = new Project();
+      project.enabled = true;
+      project.owner = projectA.owner;
+      project.name = projectA.name;
+      project.apiKeyHash = utils.generateHashValue(apiKey);
+      findProjectStub.resetBehavior();
+      findProjectStub.resolves(null);
+      findProjectStub.withArgs(projectA).resolves({ model: project, etag: 'etag' });
+    });
+
+    function writeRequest(method: (typeof writeRoutes)[number]['method'], slug: string) {
+      const server = request(app.getHttpServer());
+      return server[method](`/api/reports/${slug}`);
+    }
+
+    writeRoutes.forEach(({ method, send, expectedStatus }) => {
+      describe(`HTTP ${method.toUpperCase()} /:slug`, () => {
+        it('should reject a valid JWT of a signed-in user without an api key', async () => {
+          const authorization = await createAuthorizationHeader(
+            githubFactory.authentication({ username: 'attacker', accessToken: 'attacker-token' }),
+          );
+
+          const response = await writeRequest(method, 'github.com/orgA/projectA/main')
+            .set('Authorization', authorization)
+            .send(send());
+
+          expect(response.status).eq(401);
+          sinon.assert.notCalled(saveReportStub);
+          sinon.assert.notCalled(deleteReportStub);
+        });
+
+        it('should reject the api key of project A for project B', async () => {
+          const response = await writeRequest(method, 'github.com/orgB/projectB/main')
+            .set('X-Api-Key', apiKey)
+            .send(send());
+
+          expect(response.status).eq(401);
+          sinon.assert.calledWith(findProjectStub, { owner: 'github.com/orgB', name: 'projectB' });
+          sinon.assert.notCalled(saveReportStub);
+          sinon.assert.notCalled(deleteReportStub);
+        });
+
+        it('should reject the api key of project A for project B even when a valid JWT is present', async () => {
+          const authorization = await createAuthorizationHeader(
+            githubFactory.authentication({ username: 'attacker', accessToken: 'attacker-token' }),
+          );
+
+          const response = await writeRequest(method, 'github.com/orgB/projectB/main')
+            .set('X-Api-Key', apiKey)
+            .set('Authorization', authorization)
+            .send(send());
+
+          expect(response.status).eq(401);
+          sinon.assert.notCalled(saveReportStub);
+          sinon.assert.notCalled(deleteReportStub);
+        });
+
+        it('should accept the api key of project A for project A', async () => {
+          const response = await writeRequest(method, 'github.com/orgA/projectA/main')
+            .set('X-Api-Key', apiKey)
+            .send(send());
+
+          expect(response.status).eq(expectedStatus);
+        });
+      });
     });
   });
 });

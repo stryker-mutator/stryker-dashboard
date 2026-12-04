@@ -26,7 +26,7 @@ import { MutationTestingReportService } from '@stryker-mutator/dashboard-data-ac
 import type { Request } from 'express';
 import type { MutationTestResult } from 'mutation-testing-report-schema';
 
-import { JwtOrApiKeyGuard } from '../auth/guard.js';
+import { ApiKeyGuard } from '../auth/guard.js';
 import Configuration from '../services/Configuration.js';
 import DataAccess from '../services/DataAccess.js';
 import { ReportValidator } from '../services/ReportValidator.js';
@@ -46,7 +46,7 @@ export default class ReportsController {
   }
 
   @Put('/*slug')
-  @UseGuards(JwtOrApiKeyGuard)
+  @UseGuards(ApiKeyGuard)
   public async update(
     @Param('slug') slug: string[],
     @Body() result: MutationScoreOnlyResult | MutationTestResult,
@@ -115,7 +115,7 @@ export default class ReportsController {
 
   @Delete('/*slug')
   @HttpCode(204)
-  @UseGuards(JwtOrApiKeyGuard)
+  @UseGuards(ApiKeyGuard)
   public async delete(@Param('slug') slug: string[], @Query('module') moduleName: string | undefined) {
     const { project, version } = parseSlug(slug.join('/'));
     const id = {
