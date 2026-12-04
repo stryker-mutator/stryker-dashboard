@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.20.10](https://github.com/stryker-mutator/stryker-dashboard/compare/v0.20.9...v0.20.10) (2026-12-04)
+
+### Bug Fixes
+
+- **backend:** restrict CORS origin and tighten CSP ([#2349](https://github.com/stryker-mutator/stryker-dashboard/issues/2349)) ([8055698](https://github.com/stryker-mutator/stryker-dashboard/commit/8055698c786f87450cd1a2ad857a91b2af1310b6))
+- **deps:** update dependency @azure/functions to v4.17.1 ([#2313](https://github.com/stryker-mutator/stryker-dashboard/issues/2313)) ([47a10b3](https://github.com/stryker-mutator/stryker-dashboard/commit/47a10b3e4e85c961fef652ffdc49a80113a18a51))
+
 ## [0.20.9](https://github.com/stryker-mutator/stryker-dashboard/compare/v0.20.8...v0.20.9) (2026-10-25)
 
 ### Bug Fixes

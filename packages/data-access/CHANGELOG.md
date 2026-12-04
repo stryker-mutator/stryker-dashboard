@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.20.10](https://github.com/stryker-mutator/stryker-dashboard/compare/v0.20.9...v0.20.10) (2026-12-04)
+
+### Bug Fixes
+
+- **deps:** update dependency @azure/core-rest-pipeline to v1.25.1 ([#2312](https://github.com/stryker-mutator/stryker-dashboard/issues/2312)) ([2bcef74](https://github.com/stryker-mutator/stryker-dashboard/commit/2bcef74ff12e28f36799713a31187cf40f051b85))
+
 ## [0.20.9](https://github.com/stryker-mutator/stryker-dashboard/compare/v0.20.8...v0.20.9) (2026-10-25)
 
 ### Bug Fixes

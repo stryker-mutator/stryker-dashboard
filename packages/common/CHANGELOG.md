@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.20.10](https://github.com/stryker-mutator/stryker-dashboard/compare/v0.20.9...v0.20.10) (2026-12-04)
+
+### Bug Fixes
+
+- **deps:** update dependency jose to v6.2.14 ([#2284](https://github.com/stryker-mutator/stryker-dashboard/issues/2284)) ([d351fb3](https://github.com/stryker-mutator/stryker-dashboard/commit/d351fb3e145dbe6aec70b6a27de4532c92758286))
+- **deps:** update dependency jose to v6.2.15 ([#2291](https://github.com/stryker-mutator/stryker-dashboard/issues/2291)) ([fbb76f0](https://github.com/stryker-mutator/stryker-dashboard/commit/fbb76f04d8cbd9590552dcc02cfafb353f69cbd2))
+- **deps:** update dependency jose to v6.2.17 ([#2314](https://github.com/stryker-mutator/stryker-dashboard/issues/2314)) ([6cd3b26](https://github.com/stryker-mutator/stryker-dashboard/commit/6cd3b26c588e025f0bd3b1ec58933bd29f4bf14f))
+- **deps:** update dependency jose to v6.2.18 ([#2325](https://github.com/stryker-mutator/stryker-dashboard/issues/2325)) ([b73b96d](https://github.com/stryker-mutator/stryker-dashboard/commit/b73b96d2edef34a7d584d78e38ef1ca91eb5247b))
+- **deps:** update dependency jose to v6.2.19 ([#2355](https://github.com/stryker-mutator/stryker-dashboard/issues/2355)) ([3ffd6e7](https://github.com/stryker-mutator/stryker-dashboard/commit/3ffd6e703ab2d39351ef4f437b291b0f6fb24661))
+
 ## [0.20.9](https://github.com/stryker-mutator/stryker-dashboard/compare/v0.20.8...v0.20.9) (2026-10-25)
 
 ### Bug Fixes

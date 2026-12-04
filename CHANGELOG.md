@@ -3,6 +3,34 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.20.10](https://github.com/stryker-mutator/stryker-dashboard/compare/v0.20.9...v0.20.10) (2026-12-04)
+
+### Bug Fixes
+
+- **backend:** reject reports that fail schema validation ([#2352](https://github.com/stryker-mutator/stryker-dashboard/issues/2352)) ([72428ee](https://github.com/stryker-mutator/stryker-dashboard/commit/72428ee41800e88bd42806b93aa9452df03b0a0f))
+- **backend:** restrict CORS origin and tighten CSP ([#2349](https://github.com/stryker-mutator/stryker-dashboard/issues/2349)) ([8055698](https://github.com/stryker-mutator/stryker-dashboard/commit/8055698c786f87450cd1a2ad857a91b2af1310b6))
+- **backend:** use SHA256 for cookie signature ([#2351](https://github.com/stryker-mutator/stryker-dashboard/issues/2351)) ([fa0096e](https://github.com/stryker-mutator/stryker-dashboard/commit/fa0096ee3671043041c269893226a8f3adf32a9b))
+- **deps:** update dependency @azure/core-rest-pipeline to v1.25.1 ([#2312](https://github.com/stryker-mutator/stryker-dashboard/issues/2312)) ([2bcef74](https://github.com/stryker-mutator/stryker-dashboard/commit/2bcef74ff12e28f36799713a31187cf40f051b85))
+- **deps:** update dependency @azure/functions to v4.17.1 ([#2313](https://github.com/stryker-mutator/stryker-dashboard/issues/2313)) ([47a10b3](https://github.com/stryker-mutator/stryker-dashboard/commit/47a10b3e4e85c961fef652ffdc49a80113a18a51))
+- **deps:** update dependency @nestjs/passport to v12.0.2 ([#2318](https://github.com/stryker-mutator/stryker-dashboard/issues/2318)) ([732b43a](https://github.com/stryker-mutator/stryker-dashboard/commit/732b43a4c4e1f74cd2b2506535187598e70d06da))
+- **deps:** update dependency applicationinsights to v3.17.1 ([#2324](https://github.com/stryker-mutator/stryker-dashboard/issues/2324)) ([076634a](https://github.com/stryker-mutator/stryker-dashboard/commit/076634a2930dd92b88fdd1cf0163f647bc09af3e))
+- **deps:** update dependency jose to v6.2.14 ([#2284](https://github.com/stryker-mutator/stryker-dashboard/issues/2284)) ([d351fb3](https://github.com/stryker-mutator/stryker-dashboard/commit/d351fb3e145dbe6aec70b6a27de4532c92758286))
+- **deps:** update dependency jose to v6.2.15 ([#2291](https://github.com/stryker-mutator/stryker-dashboard/issues/2291)) ([fbb76f0](https://github.com/stryker-mutator/stryker-dashboard/commit/fbb76f04d8cbd9590552dcc02cfafb353f69cbd2))
+- **deps:** update dependency jose to v6.2.17 ([#2314](https://github.com/stryker-mutator/stryker-dashboard/issues/2314)) ([6cd3b26](https://github.com/stryker-mutator/stryker-dashboard/commit/6cd3b26c588e025f0bd3b1ec58933bd29f4bf14f))
+- **deps:** update dependency jose to v6.2.18 ([#2325](https://github.com/stryker-mutator/stryker-dashboard/issues/2325)) ([b73b96d](https://github.com/stryker-mutator/stryker-dashboard/commit/b73b96d2edef34a7d584d78e38ef1ca91eb5247b))
+- **deps:** update dependency jose to v6.2.19 ([#2355](https://github.com/stryker-mutator/stryker-dashboard/issues/2355)) ([3ffd6e7](https://github.com/stryker-mutator/stryker-dashboard/commit/3ffd6e703ab2d39351ef4f437b291b0f6fb24661))
+- **deps:** update dependency openid-client to v6.8.9 ([#2292](https://github.com/stryker-mutator/stryker-dashboard/issues/2292)) ([bf22ec7](https://github.com/stryker-mutator/stryker-dashboard/commit/bf22ec7a31b6d0a1a850d88ed1ec8311dd955d1b))
+- **deps:** update dependency openid-client to v6.9.0 ([#2331](https://github.com/stryker-mutator/stryker-dashboard/issues/2331)) ([cdf541f](https://github.com/stryker-mutator/stryker-dashboard/commit/cdf541f39e666b3e45b02fc6689119a763490924))
+- **deps:** update dependency openid-client to v6.9.1 ([#2334](https://github.com/stryker-mutator/stryker-dashboard/issues/2334)) ([abdc356](https://github.com/stryker-mutator/stryker-dashboard/commit/abdc35654b7dddc57e06528de4a551f5fcdf02c2))
+- **deps:** update nestjs packages ([#2283](https://github.com/stryker-mutator/stryker-dashboard/issues/2283)) ([852f407](https://github.com/stryker-mutator/stryker-dashboard/commit/852f407867d50de0dca4fe98ba8a74a2183a91e1))
+- **deps:** update nestjs packages ([#2293](https://github.com/stryker-mutator/stryker-dashboard/issues/2293)) ([b15fc39](https://github.com/stryker-mutator/stryker-dashboard/commit/b15fc3909027380156fa94cd088f37c2049c03f6))
+- **deps:** update nestjs packages ([#2300](https://github.com/stryker-mutator/stryker-dashboard/issues/2300)) ([39a7866](https://github.com/stryker-mutator/stryker-dashboard/commit/39a786637318ae19f94498970a2c51ac9c669b8d))
+- **deps:** update nestjs packages ([#2345](https://github.com/stryker-mutator/stryker-dashboard/issues/2345)) ([32c71ea](https://github.com/stryker-mutator/stryker-dashboard/commit/32c71ea72588c661cbc7578be089ea21f2c3f786))
+- **deps:** update nestjs packages to v12.5.0 ([#2315](https://github.com/stryker-mutator/stryker-dashboard/issues/2315)) ([c293863](https://github.com/stryker-mutator/stryker-dashboard/commit/c293863c5b8423d1610d63acd5c2a4b4d9b1cf82))
+- **deps:** update nestjs packages to v12.5.1 ([#2326](https://github.com/stryker-mutator/stryker-dashboard/issues/2326)) ([77ed977](https://github.com/stryker-mutator/stryker-dashboard/commit/77ed977e84a2a8b86db69b1cdad6f15ce1b45d52))
+- **deps:** update nestjs packages to v12.6.0 ([#2336](https://github.com/stryker-mutator/stryker-dashboard/issues/2336)) ([bf9f595](https://github.com/stryker-mutator/stryker-dashboard/commit/bf9f595cab8ac059cb388504dbeb89eb2c4425e5))
+- **deps:** update nestjs packages to v12.6.2 ([#2342](https://github.com/stryker-mutator/stryker-dashboard/issues/2342)) ([8caff71](https://github.com/stryker-mutator/stryker-dashboard/commit/8caff71a086b0b6b4eb316d5430f35c8723cb271))
+
 ## [0.20.9](https://github.com/stryker-mutator/stryker-dashboard/compare/v0.20.8...v0.20.9) (2026-10-25)
 
 ### Bug Fixes
