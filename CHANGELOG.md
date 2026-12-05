@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.20.11](https://github.com/stryker-mutator/stryker-dashboard/compare/v0.20.10...v0.20.11) (2026-12-05)
+
+### Bug Fixes
+
+- **backend:** tighten CSP for styles and fonts ([#2362](https://github.com/stryker-mutator/stryker-dashboard/issues/2362)) ([6ae515b](https://github.com/stryker-mutator/stryker-dashboard/commit/6ae515b30739f09105765477fb351884b9cc47fd))
+
 ## [0.20.10](https://github.com/stryker-mutator/stryker-dashboard/compare/v0.20.9...v0.20.10) (2026-12-04)
 
 ### Bug Fixes

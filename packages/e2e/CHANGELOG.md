@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.20.11](https://github.com/stryker-mutator/stryker-dashboard/compare/v0.20.10...v0.20.11) (2026-12-05)
+
+**Note:** Version bump only for package e2e
+
 ## [0.20.10](https://github.com/stryker-mutator/stryker-dashboard/compare/v0.20.9...v0.20.10) (2026-12-04)
 
 **Note:** Version bump only for package e2e
