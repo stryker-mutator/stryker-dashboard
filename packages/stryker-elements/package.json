@@ -31,11 +31,11 @@
     "lit": "^3.3.1"
   },
   "devDependencies": {
-    "@storybook/addon-docs": "11.0.1",
-    "@storybook/addon-links": "11.0.1",
-    "@storybook/web-components-vite": "11.0.1",
+    "@storybook/addon-docs": "11.0.2",
+    "@storybook/addon-links": "11.0.2",
+    "@storybook/web-components-vite": "11.0.2",
     "@tailwindcss/vite": "4.3.5",
-    "storybook": "11.0.1",
+    "storybook": "11.0.2",
     "tailwindcss": "4.3.5",
     "unplugin-dts": "1.1.2",
     "vite": "8.4.1"
